@@ -28,7 +28,7 @@ public class TransactionIngestor {
 
             while(count < 1_000 && (line = rd.readLine()) != null) {
                 String[] fields = line.split(",");
-                Transaction transaction = createTransactional(fields);
+                Transaction transaction = parseTransactional(fields);
                 transactions.add(transaction);
 
                 count++;
@@ -48,7 +48,7 @@ public class TransactionIngestor {
                     .skip(1) // Skip header line
                     .limit(1_000) // Limit to 1000 transactions
                     .map(line -> line.split(","))
-                    .map(this::createTransactional)
+                    .map(this::parseTransactional)
                     .toList();
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -56,19 +56,19 @@ public class TransactionIngestor {
     }
 
 
-    private  Transaction createTransactional(String[] fields) {
+    private  Transaction parseTransactional(String[] fields) {
         return new  Transaction(
                 Integer.parseInt(fields[0]),
                 Transaction_Type.valueOf(fields[1]),
                 new BigDecimal(fields[2]),
-                createTransactionCustomer(fields, 3),
-                createTransactionCustomer(fields, 6),
+                parseTransactionCustomer(fields, 3),
+                parseTransactionCustomer(fields, 6),
                 Boolean.parseBoolean(fields[9]),
                 Boolean.parseBoolean(fields[10])
         );
     }
 
-    private TransactionCustomer createTransactionCustomer(String[] fields, int startIndex) {
+    private TransactionCustomer parseTransactionCustomer(String[] fields, int startIndex) {
         return new TransactionCustomer(
                 fields[startIndex],
                 new BigDecimal(fields[startIndex + 1]),
