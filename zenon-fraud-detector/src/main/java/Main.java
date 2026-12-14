@@ -20,17 +20,16 @@ public class Main  {
                 new TransactionCustomer("C873221189", new BigDecimal("6510099.11"), new BigDecimal("7360101.63")),
                 true, false);
 
-        IO.println(t1);
-        IO.println(t2);
+//        IO.println(t1);
+//        IO.println(t2);
 
         IO.println("---------------------------------");
 
         TransactionIngestor ingestor = new TransactionIngestor();
-        List<Transaction> transactions = ingestor.readFile("data/PS_20174392719_1491204439457_log.csv");
+        List<Transaction> transactions = ingestor.readFile("data/paysim_with_bad_data.csv");
 
-        transactions.stream()
-                .limit(10)
-                .forEach(IO::println);
+        System.out.println("Number of transactions: " + transactions.size());
+        transactions.forEach(IO::println);
 
     }
 }

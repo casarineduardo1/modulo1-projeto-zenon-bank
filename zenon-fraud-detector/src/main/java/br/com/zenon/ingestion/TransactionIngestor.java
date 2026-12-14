@@ -9,13 +9,12 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class TransactionIngestor {
 
     public List<Transaction> readFile(String fileName) throws IOException {
-        List<Transaction> transactions = new ArrayList<>();
+        List<Transaction> transactions = new LinkedList<>();
         Path path = Path.of(fileName);
 
 
@@ -28,15 +27,17 @@ public class TransactionIngestor {
 
             while(count < 1_000 && (line = rd.readLine()) != null) {
                 String[] fields = line.split(",");
-                Transaction transaction = parseTransactional(fields);
-                transactions.add(transaction);
+                Optional<Transaction> transaction = parseTransactional(fields);
+                transaction.ifPresent(transactions::add);
 
                 count++;
             }
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Erro ao ler o arquivo " + fileName, e);
         }
-        return transactions;
+        return transactions.stream()
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     public List<Transaction> readFileLoadAllLines(String fileName) throws IOException {
@@ -49,23 +50,33 @@ public class TransactionIngestor {
                     .limit(1_000) // Limit to 1000 transactions
                     .map(line -> line.split(","))
                     .map(this::parseTransactional)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
                     .toList();
+
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Erro ao ler o arquivo " + fileName, e);
         }
     }
 
 
-    private  Transaction parseTransactional(String[] fields) {
-        return new  Transaction(
-                Integer.parseInt(fields[0]),
-                Transaction_Type.valueOf(fields[1]),
-                new BigDecimal(fields[2]),
-                parseTransactionCustomer(fields, 3),
-                parseTransactionCustomer(fields, 6),
-                Boolean.parseBoolean(fields[9]),
-                Boolean.parseBoolean(fields[10])
-        );
+    private Optional<Transaction> parseTransactional(String[] fields) {
+        try {
+            return Optional.of(new Transaction(
+                    Integer.parseInt(fields[0]),
+                    parseTransactionType(fields[1]),
+                    parseBigDecimal(fields[2]),
+                    parseTransactionCustomer(fields, 3),
+                    parseTransactionCustomer(fields, 6),
+                    Boolean.parseBoolean(fields[9]),
+                    Boolean.parseBoolean(fields[10])
+            ));
+
+        } catch (Exception e) {
+            System.err.println("Erro ao processar a linha: " + String.join(",", fields) + ". Erro: " + e +"\n");
+            return Optional.empty();
+        }
+
     }
 
     private TransactionCustomer parseTransactionCustomer(String[] fields, int startIndex) {
@@ -74,6 +85,21 @@ public class TransactionIngestor {
                 new BigDecimal(fields[startIndex + 1]),
                 new BigDecimal(fields[startIndex + 2])
         );
+    }
+
+    private Transaction_Type parseTransactionType(String value) {
+        try {
+            return Transaction_Type.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Tipo de transação inválido: " + value, e);
+        }
+    }
+
+    private BigDecimal parseBigDecimal(String value) {
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("Valor nulo ou vazio não é permitido para BigDecimal");
+        }
+        return new BigDecimal(value);
     }
 
 }
