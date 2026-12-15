@@ -25,7 +25,7 @@ public class TransactionIngestor {
             int count = 0;// Limit to 1000 transactions
             String line;// Read each line of the file
 
-            while(count < 1_000 && (line = rd.readLine()) != null) {
+            while(count < 50_000 && (line = rd.readLine()) != null) {
                 String[] fields = line.split(",");
                 Optional<Transaction> transaction = parseTransactional(fields);
                 transaction.ifPresent(transactions::add);
@@ -68,8 +68,8 @@ public class TransactionIngestor {
                     parseBigDecimal(fields[2]),
                     parseTransactionCustomer(fields, 3),
                     parseTransactionCustomer(fields, 6),
-                    Boolean.parseBoolean(fields[9]),
-                    Boolean.parseBoolean(fields[10])
+                    parseBoolean(fields[9]),
+                    parseBoolean(fields[10])
             ));
 
         } catch (Exception e) {
@@ -100,6 +100,14 @@ public class TransactionIngestor {
             throw new IllegalArgumentException("Valor nulo ou vazio não é permitido para BigDecimal");
         }
         return new BigDecimal(value);
+    }
+
+    private boolean parseBoolean(String value) {
+        return switch (value) {
+            case "1" -> true;
+            case "0" -> false;
+            default -> throw new IllegalArgumentException("Boolean inválido: " + value);
+        };
     }
 
 }
