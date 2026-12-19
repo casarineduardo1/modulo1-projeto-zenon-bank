@@ -19,7 +19,8 @@ public class TransactionReport {
 
         public static final Statistics ZERO = new Statistics(0, 0, BigDecimal.ZERO);
 
-        private Statistics addRepostTransactional(ReportTransaction rt) {
+        private Statistics addReportTransaction(ReportTransaction rt) {
+
             return new Statistics(
                     totalLines + 1,
                     totalFrauds + (rt.isFraud() ? 1 : 0),
@@ -46,7 +47,7 @@ public class TransactionReport {
                     .map(Optional::get)
                     .reduce(
                             Statistics.ZERO,
-                            Statistics::addRepostTransactional,
+                            Statistics::addReportTransaction,
                             Statistics::add
                     );
         } catch (Exception e) {
