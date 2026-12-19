@@ -13,7 +13,7 @@ import java.util.*;
 
 public class TransactionIngestor {
 
-    public List<Transaction> readFile(String fileName) throws IOException {
+    public List<Transaction> readFileLimited(String fileName) throws IOException {
         List<Transaction> transactions = new LinkedList<>();
         Path path = Path.of(fileName);
 
@@ -23,7 +23,8 @@ public class TransactionIngestor {
             rd.readLine(); // Skip header line
 
             int count = 0;// limite de cem mil transações
-            String line;// Read each line of the file
+
+            String line;// linha atual do arquivo
 
             while(count < 100_000 && (line = rd.readLine()) != null) {
                 String[] fields = line.split(",");
@@ -31,6 +32,31 @@ public class TransactionIngestor {
                 transaction.ifPresent(transactions::add);
 
                 count++;
+            }
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Erro ao ler o arquivo " + fileName, e);
+        }
+        return transactions.stream()
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    //leitura do arquivo CSV e criação de objetos Transaction(arquivo completo)
+    public List<Transaction> readFile(String fileName) throws IOException {
+        List<Transaction> transactions = new LinkedList<>();
+        Path path = Path.of(fileName);
+
+
+        try(BufferedReader rd = Files.newBufferedReader(path)) {
+
+            rd.readLine(); // Skip header line
+
+            String line;// linha atual do arquivo
+
+            while((line = rd.readLine()) != null) {
+                String[] fields = line.split(",");
+                Optional<Transaction> transaction = parseTransactional(fields);
+                transaction.ifPresent(transactions::add);
             }
         } catch (RuntimeException e) {
             throw new RuntimeException("Erro ao ler o arquivo " + fileName, e);

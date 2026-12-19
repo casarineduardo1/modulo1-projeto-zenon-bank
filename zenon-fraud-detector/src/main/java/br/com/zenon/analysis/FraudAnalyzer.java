@@ -102,6 +102,18 @@ public class FraudAnalyzer {
         fraudesPorTipoTransacao().forEach((tipo, count) -> System.out.println(tipo + ": " + count));
     }
 
+    public void imprimeResultadosTotalLinhasFraudesETransicionado() {
+        System.out.println("Total de transações: " + transactions.size());
+        System.out.println("Total de fraudes: " + retornaQuantidadeDeFraudes());
+        System.out.println("Total transacionado: " + calculaTotalTransicionado());
+    }
+
+    public BigDecimal calculaTotalTransicionado() {
+        return transactions.stream()
+                .map(Transaction::amount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
 
     public void  teste() {
 

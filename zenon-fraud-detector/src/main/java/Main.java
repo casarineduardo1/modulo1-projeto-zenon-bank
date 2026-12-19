@@ -35,7 +35,7 @@ public class Main  {
         IO.println("---------------------------------");
         FraudAnalyzer analyzer = new FraudAnalyzer(transactions);
         analyzer.imprimeResultados();
-        analyzer.teste();
+//        analyzer.teste();
 
 
     }
