@@ -22,11 +22,11 @@ public class TransactionIngestor {
 
             rd.readLine(); // Skip header line
 
-            int count = 0;// limite de cem mil transações
+            int count = 0;// limite de dez mil transações
 
             String line;// linha atual do arquivo
 
-            while(count < 100_000 && (line = rd.readLine()) != null) {
+            while(count < 10_000 && (line = rd.readLine()) != null) {
                 String[] fields = line.split(",");
                 Optional<Transaction> transaction = parseTransactional(fields);
                 transaction.ifPresent(transactions::add);

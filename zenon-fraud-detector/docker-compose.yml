@@ -1,0 +1,19 @@
+services:
+  db.zenon:
+    image: mysql:26.10.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: zenon
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql.zenon:/var/lib/mysql
+volumes:
+  mysql.zenon:
+
+##primeira vez para criar o banco de dados, rodar o comando abaixo no terminal:
+# docker compose up -d
+
+##listar os containers rodando:
+# docker ps -a

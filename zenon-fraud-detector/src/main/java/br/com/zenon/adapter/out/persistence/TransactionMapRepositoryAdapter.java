@@ -41,4 +41,9 @@ public class TransactionMapRepositoryAdapter implements TransactionListRepositor
     public Optional<Transaction> findByOriginName(String customerName) {
         return Optional.ofNullable(transactions.get(customerName));
     }
+
+    @Override
+    public void save(Transaction transaction) {
+
+    }
 }

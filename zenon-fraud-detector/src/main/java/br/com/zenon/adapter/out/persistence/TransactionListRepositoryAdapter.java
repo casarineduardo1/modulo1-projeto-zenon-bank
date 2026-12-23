@@ -25,4 +25,9 @@ public class TransactionListRepositoryAdapter implements TransactionListReposito
                 .findFirst();
 
     }
+
+    @Override
+    public void save(Transaction transaction) {
+
+    }
 }
